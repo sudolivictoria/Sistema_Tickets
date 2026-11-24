@@ -23,6 +23,10 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.post');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+//---devuelve el token CSRF vigente de la sesión; el JS lo usa para renovar el <meta>
+//---cuando una pestaña quedó abierta mucho tiempo y su token quedó viejo (error 419)
+Route::get('/csrf-token', fn() => response()->json(['token' => csrf_token()]))->name('csrf.token');
+
 
 
 Route::middleware(['auth'])->group(function () {

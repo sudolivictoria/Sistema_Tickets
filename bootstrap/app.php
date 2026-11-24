@@ -37,7 +37,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withExceptions(function (Exceptions $exceptions) {
     $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, $request) {
-       return response()->view('errors.419', [], 419);
+        //---en AJAX devolvemos JSON para que el front pueda renovar el token y reintentar
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'message' => 'Tu sesión expiró. Recarga la página e inténtalo de nuevo.',
+            ], 419);
+        }
+        return response()->view('errors.419', [], 419);
     });
 
         $exceptions->shouldRenderJsonWhen(function (Request $request, \Throwable $e) {
