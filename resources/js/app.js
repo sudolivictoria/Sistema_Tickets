@@ -27,43 +27,74 @@ function obtenerTokenCsrfNuevo() {
         });
 }
 
+function reemplazarTokenEnDatos(data, token) {
+    if (!data) return data;
+    if (data instanceof FormData) {
+        if (data.has('_token')) data.set('_token', token);
+        return data;
+    }
+    if (typeof data === 'string') {
+        return data.replace(/(^|&)_token=[^&]*/, '$1_token=' + encodeURIComponent(token));
+    }
+    if (typeof data === 'object' && '_token' in data) {
+        return Object.assign({}, data, { _token: token });
+    }
+    return data;
+}
+
 jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
     if (options.__sinReintentoCsrf) return;
+    const complete = options.complete;
+    options.complete = null;
+    const ctx = options.context || options;
 
     const dfd = jQuery.Deferred();
-    jqXHR.done(dfd.resolve);
+    const terminar = (exito, args, xhrFinal) => {
+        if (exito) dfd.resolveWith(ctx, args);
+        else dfd.rejectWith(ctx, args);
+        if (complete) {
+            [].concat(complete).forEach((fn) => typeof fn === 'function' && fn.call(ctx, xhrFinal, args[1]));
+        }
+    };
+
+    jqXHR.done(function (data, status, xhr) {
+        terminar(true, arguments, xhr);
+    });
     jqXHR.fail(function (xhr) {
         const argsFallo = arguments;
         if (xhr.status !== 419) {
-            dfd.rejectWith(this, argsFallo);
+            terminar(false, argsFallo, xhr);
             return;
         }
         obtenerTokenCsrfNuevo()
             .then((token) => {
-                if (!token) return dfd.rejectWith(this, argsFallo);
+                if (!token) return terminar(false, argsFallo, xhr);
 
                 const nuevasOpciones = jQuery.extend(true, {}, originalOptions, {
                     __sinReintentoCsrf: true,
                     headers: { 'X-CSRF-TOKEN': token },
                 });
-                //---Laravel prioriza el _token del body sobre el header: también lo reemplazamos
-                if (nuevasOpciones.data && typeof nuevasOpciones.data === 'object' && !(nuevasOpciones.data instanceof FormData)) {
-                    if ('_token' in nuevasOpciones.data) nuevasOpciones.data._token = token;
-                } else if (originalOptions.data instanceof FormData) {
-                    nuevasOpciones.data = originalOptions.data;
-                    if (nuevasOpciones.data.has('_token')) nuevasOpciones.data.set('_token', token);
-                }
+                //---los callbacks ya están en el dfd: el reintento no debe volver a llamarlos
+                delete nuevasOpciones.success;
+                delete nuevasOpciones.error;
+                delete nuevasOpciones.complete;
+                nuevasOpciones.data = reemplazarTokenEnDatos(originalOptions.data, token);
 
-                jQuery.ajax(nuevasOpciones).then(dfd.resolve, dfd.reject);
+                jQuery
+                    .ajax(nuevasOpciones)
+                    .done(function (data, status, xhr2) {
+                        terminar(true, arguments, xhr2);
+                    })
+                    .fail(function (xhr2) {
+                        terminar(false, arguments, xhr2);
+                    });
             })
-            .fail(() => dfd.rejectWith(this, argsFallo));
+            .fail(() => terminar(false, argsFallo, xhr));
     });
     dfd.promise(jqXHR);
 });
 
 //------------------sesión vencida en una petición AJAX: llevar al login-----------------
-//---Equivalente AJAX de la página errors/419: si la sesión ya no existe (401, o 419 que
-//---no se pudo recuperar con el reintento), se avisa y se redirige al login.
 jQuery(document).ajaxError(function (_e, xhr, settings) {
     const sesionVencida = xhr.status === 401 || (xhr.status === 419 && settings.__sinReintentoCsrf);
     if (!sesionVencida || window.__redirigiendoLogin) return;
