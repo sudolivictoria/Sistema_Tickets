@@ -194,8 +194,7 @@ class AdminController extends Controller
     //---metodo para guardar ticket
     public function store(Request $request, ImageManagerInterface $imageManager)
     {
-        //-----validacion datos (ANTES del candado: si la validación falla, el candado no debe
-        //-----quedar puesto, o el reenvío ya corregido se tomaría como "duplicado" y no se crearía)
+        //-----validacion datos (ANTES del candado: si la validación falla, el candado no debe quedar puesto, o el reenvío ya corregido se tomaría como "duplicado" y no se crearía)
         $request->validate([
             'asunto' => 'required|string|min:5|max:50',
             'categoria_id' => 'required|exists:categorias,id',
