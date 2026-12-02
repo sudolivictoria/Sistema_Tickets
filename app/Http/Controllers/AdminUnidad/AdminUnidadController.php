@@ -191,18 +191,8 @@ class AdminUnidadController extends Controller
     //---metodo para guardar ticket
     public function store(Request $request, ImageManagerInterface $imageManager)
     {
-        $userId = Auth::id();
-        $checkSum = md5($userId . trim($request->asunto));
-        $cacheKey = 'submit_lock_' . $checkSum;
-        if (!Cache::add($cacheKey, true, 20)) {
-            $mensajeDuplicado = '¡Recibido! Tu solicitud ya se está procesando.';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => true, 'message' => $mensajeDuplicado]);
-            }
-            return redirect()->route('gestor.mis-tickets')->with('success', $mensajeDuplicado);
-        }
-
-        //-----validacion datos
+        //-----validacion datos (ANTES del candado: si la validación falla, el candado no debe
+        //-----quedar puesto, o el reenvío ya corregido se tomaría como "duplicado" y no se crearía)
         $request->validate([
             'asunto' => 'required|string|min:5|max:50',
             'categoria_id' => 'required|exists:categorias,id',
@@ -213,15 +203,27 @@ class AdminUnidadController extends Controller
 
         ]);
 
-        //----SLA utilizando la función privada
-        $fechaVencimiento = $this->calcularFechaVencimientoSla($request->categoria_id, $request->prioridad_id);
-        //----almacener imagenes de evidencia
-        $rutaEvidencia = null;
-        if ($request->hasFile('evidencia')) {
-            $rutaEvidencia = $this->guardarEvidenciaComprimida($request->file('evidencia'), $imageManager);
+        //-----candado anti doble clic: mismo usuario + categoría + asunto + descripción
+        $userId = Auth::id();
+        $checkSum = md5($userId . $request->categoria_id . trim($request->asunto) . trim($request->descripcion));
+        $cacheKey = 'submit_lock_' . $checkSum;
+        if (!Cache::add($cacheKey, true, 20)) {
+            $mensajeDuplicado = '¡Recibido! Tu solicitud ya se está procesando.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => $mensajeDuplicado]);
+            }
+            return redirect()->route('gestor.mis-tickets')->with('success', $mensajeDuplicado);
         }
 
         try {
+            //----SLA utilizando la función privada
+            $fechaVencimiento = $this->calcularFechaVencimientoSla($request->categoria_id, $request->prioridad_id);
+            //----almacenar imagenes de evidencia (dentro del try: si falla, se libera el candado)
+            $rutaEvidencia = null;
+            if ($request->hasFile('evidencia')) {
+                $rutaEvidencia = $this->guardarEvidenciaComprimida($request->file('evidencia'), $imageManager);
+            }
+
             //---------insert + relaciones + correos + broadcast son atómicos.
             $resultado = DB::transaction(function () use ($request, $rutaEvidencia, $fechaVencimiento) {
                 //--crear ticket
