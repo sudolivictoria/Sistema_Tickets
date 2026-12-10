@@ -232,4 +232,29 @@ class TicketAssignmentConcurrencyTest extends TestCase
             'prioridad_id' => $prioridadBaja->id,
         ]);
     }
+
+    public function test_cambio_de_prioridad_cuenta_el_sla_desde_la_creacion_del_ticket(): void
+    {
+        ['ticket' => $ticket, 'tecnico' => $tecnico, 'prioridadBaja' => $prioridadBaja] = $this->crearEscenarioBase();
+
+        //----la unidad de la categoría da 72 h a la prioridad Baja
+        $unidad = Unidad::find($ticket->categoria->unidad_id);
+        $unidad->prioridades()->attach($prioridadBaja->id, ['horas_sla' => 72]);
+
+        //----el ticket se creó hace 2 días y ya está en proceso
+        $creado = now()->subDays(2)->startOfMinute();
+        $ticket->forceFill(['created_at' => $creado, 'estado_id' => 2, 'tecnico_id' => $tecnico->id])->save();
+
+        foreach ([AdminController::class, AdminUnidadController::class] as $controlador) {
+            $response = (new $controlador())->actualizarPrioridad($this->construirRequestPrioridad($prioridadBaja->id), Ticket::find($ticket->id));
+            $this->assertSame(200, $response->getStatusCode(), $controlador);
+
+            //----vence 72 h después de CREADO (no 72 h después del cambio)
+            $this->assertEquals(
+                $creado->copy()->addHours(72)->format('Y-m-d H:i'),
+                $ticket->fresh()->fecha_vencimiento_sla->format('Y-m-d H:i'),
+                $controlador
+            );
+        }
+    }
 }

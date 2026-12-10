@@ -50,7 +50,7 @@ class AdminController extends Controller
     /**
      * Helper privado para calcular la fecha limite SLA segun Categoria y Prioridad
      */
-    private function calcularFechaVencimientoSla($categoriaId, $prioridadId)
+    private function calcularFechaVencimientoSla($categoriaId, $prioridadId, $desde = null)
     {
         $categoria = Categoria::find($categoriaId);
         $horasSla = 24; //--valor por defecto
@@ -64,7 +64,8 @@ class AdminController extends Controller
                 $horasSla = (int) $prioridadPivot->pivot->horas_sla;
             }
         }
-        return Carbon::now()->addHours($horasSla);
+        //---el SLA se cuenta desde la creación del ticket; si no se indica, desde ahora (ticket nuevo)
+        return Carbon::parse($desde ?? Carbon::now())->addHours($horasSla);
     }
     //------------------------------------------------------------------------------
 
@@ -469,7 +470,7 @@ class AdminController extends Controller
             }
 
             //---recalcular SLA
-            $nuevaFechaVencimiento = $this->calcularFechaVencimientoSla($ticketBloqueado->categoria_id, $request->prioridad_id);
+            $nuevaFechaVencimiento = $this->calcularFechaVencimientoSla($ticketBloqueado->categoria_id, $request->prioridad_id, $ticketBloqueado->created_at);
 
             $ticketBloqueado->update([
                 'prioridad_id' => $request->prioridad_id,
