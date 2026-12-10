@@ -67,7 +67,7 @@
         <td class="px-4 py-4">
             <select data-id="{{ $ticket->id }}"
                 data-url="{{ route(auth()->user()->tieneRol('Admin') ? 'admin.actualizar-tecnico' : 'gestor.actualizar-tecnico', $ticket->id) }}"
-                class="select-tecnico-ajax bg-transparent font-black text-secondary text-[12px] border-none focus:ring-0 cursor-pointer w-32">
+                class="select-tecnico-ajax bg-transparent font-black text-secondary text-[12px] border-none focus:ring-0 cursor-pointer w-full min-w-[8rem]">
                 <option class="font-black" value="">Pendiente</option>
                 @foreach($tecnicos as $tecnico)
                     <option value="{{ $tecnico->id }}" {{ $ticket->tecnico_id == $tecnico->id ? 'selected' : '' }}>
@@ -75,11 +75,6 @@
                     </option>
                 @endforeach
             </select>
-        </td>
-
-        {{--Fechas--}}
-        <td class="px-4 py-4 font-black" data-order="{{ $ticket->created_at->timestamp }}">
-            {{ $ticket->created_at->format('d/m/Y') }}
         </td>
 
         {{--Botón Detalle (Descripción)--}}

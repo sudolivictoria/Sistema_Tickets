@@ -7,7 +7,7 @@
         <div class="relative z-10 flex flex-col xl:flex-row justify-between xl:items-end gap-6">
             <div>
                 <p class="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-2">Sistema de Solicitudes</p>
-                <h2 class="text-2xl md:text-4xl sm:text-xl font-black text-white tracking-tighter leading-tight">Hola,
+                <h2 class="text-xl sm:text-2xl md:text-4xl font-black text-white tracking-tighter leading-tight">Hola,
                     {{ auth()->user()->name ?? 'Usuario' }}
                 </h2>
                 <p class="text-white/90 mt-3 max-w-200 text-sm font-medium italic">
@@ -26,8 +26,8 @@
     </section>
 
     {{-- Estadísticas de Tickets --}}
-    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 md:gap-8">
-        <div class="xl:col-span-3 space-y-6 md:space-y-8">
+    <div class="grid grid-cols-1 2xl:grid-cols-4 gap-6 md:gap-8">
+        <div class="2xl:col-span-3 space-y-6 md:space-y-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 <div
                     class="bg-white p-6 rounded-2xl border-b-4 border-blue-100 shadow-sm flex items-center gap-4 hover:translate-y-[-6px] transition-all duration-300">
@@ -90,7 +90,7 @@
             </div>
         </div>
 
-        <div class="space-y-6">
+        <div class="2xl:col-span-1 space-y-6">
             {{-- Call to Action dr Recursos --}}
             <div class="relative overflow-hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <div

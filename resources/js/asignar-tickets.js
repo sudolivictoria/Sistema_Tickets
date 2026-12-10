@@ -74,12 +74,12 @@ $(document).ready(function () {
         .on("click", ".btn-ver-detalle", function () {
             const $btn = $(this);
 
-            //-----ignora fecha de apertura
             window.verDetalle({
                 idTicket: $btn.data("id"),
                 asunto: $btn.data("asunto"),
                 descripcion: $btn.data("descripcion"),
                 tipoNombre: $btn.data("tipo"),
+                fechaApertura: $btn.data("fecha"),
                 drive: $btn.data("drive"),
                 estadoNombre: $btn.data("estado"),
                 datosSLA: {
@@ -111,6 +111,16 @@ $(document).ready(function () {
     }
 });
 
+//-----------------PESTAÑAS "SIN ASIGNAR" / "EN PROCESO"----------------->
+window.cambiarVistaAsignar = function (btn) {
+    $("#filtrosEstado .filtro-btn")
+        .removeClass("bg-secondary text-white shadow-md")
+        .addClass("bg-slate-100 text-slate-500");
+    $(btn)
+        .removeClass("bg-slate-100 text-slate-500")
+        .addClass("bg-secondary text-white shadow-md");
+};
+
 //-----------------ASIGNAR TÉCNICO VÍA AJAX----------------->
 $(document)
     .off("change", ".select-tecnico-ajax")
@@ -133,6 +143,14 @@ $(document)
                 if (typeof window.mostrarFlashMessages === "function") {
                     window.mostrarFlashMessages({ success: response.message });
                 }
+                //---la fila solo sale de la tabla si el ticket cambió de pestaña:
+                //---"Sin asignar" + se asignó técnico -> pasa a "En proceso"
+                //---"En proceso" + se devolvió a Pendiente -> pasa a "Sin asignar"
+                //---si solo se reasignó a otro técnico en "En proceso", la fila se queda
+                const enVistaProceso = window.filtroSseActual === "proceso";
+                const cambioDePestana = enVistaProceso ? !tecnicoId : !!tecnicoId;
+                if (!cambioDePestana) return;
+
                 if (typeof table !== "undefined" && table) {
                     table.row($fila).remove().draw(false);
                 } else {

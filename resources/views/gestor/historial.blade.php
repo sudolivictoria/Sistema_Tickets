@@ -86,26 +86,9 @@
                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-primary transition-all font-semibold text-slate-600">
             </div>
             {{-- Filtrar por Estado --}}
-            <div class="space-y-1.5">
-                <label class="text-[10px] font-black uppercase text-slate-500 tracking-wider">Estado Operacional</label>
-                <select id="filtroEstado"
-                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-primary transition-all font-black uppercase tracking-wider text-slate-600 cursor-pointer">
-                    <option value="todos" class="font-black">TODOS</option>
-                    @foreach ($estados as $est)
-                        @if ($est->id == 1)
-                            <option value="1" class="text-orange-500 font-black">{{ $est->nombre_estado }}</option>
-                        @elseif($est->id == 2)
-                            <option value="2" class="text-blue-500 font-black">{{ $est->nombre_estado }}</option>
-                        @elseif($est->id == 3)
-                            <option value="3" class="text-green-500 font-black">{{ $est->nombre_estado }}</option>
-                        @elseif($est->id == 4)
-                            <option value="4" class="text-red-500 font-black">{{ $est->nombre_estado }}</option>
-                        @elseif($est->id == 5)
-                            <option value="5" class="text-yellow-500 font-black">{{ $est->nombre_estado }}</option>
-                        @endif
-                    @endforeach
-                </select>
-            </div>
+            @include('partials.filtro_estado_historial', [
+                'estados' => $estados->whereIn('id', [1, 2, 3, 4, 5]),
+            ])
             {{-- Botones de Ejecución --}}
             <div class="flex flex-col gap-1.5 w-full">
                 <div class="flex gap-1.5 w-full">

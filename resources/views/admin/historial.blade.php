@@ -80,16 +80,7 @@
                 <input type="date" id="filtroFechaFin"
                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-primary transition-all font-semibold text-slate-600">
             </div>
-            <div class="space-y-1.5">
-                <label class="text-[10px] font-black uppercase text-slate-500 tracking-wider">Estado Operacional</label>
-                <select id="filtroEstado"
-                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-primary transition-all font-black uppercase tracking-wider text-slate-600 cursor-pointer">
-                    <option value="todos" class="font-black">TODOS</option>
-                    @foreach ($estados as $est)
-                        <option value="{{ $est->id }}" class="font-black">{{ $est->nombre_estado }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @include('partials.filtro_estado_historial', ['estados' => $estados])
             <div class="space-y-1.5">
                 <label class="text-[10px] font-black uppercase text-slate-500 tracking-wider">Categoría</label>
                 <select id="filtroCategoria"

@@ -1,6 +1,101 @@
 var tableHistorial;
 var filtrosAplicados = false;
 
+function obtenerEstadosSeleccionadosHistorial() {
+    const todos = document.getElementById("filtroEstadoTodos");
+    if (!todos) return "todos";
+
+    const opciones = Array.from(document.querySelectorAll(".filtro-estado-checkbox"));
+    const seleccionados = opciones.filter((opcion) => opcion.checked).map((opcion) => opcion.value);
+
+    if (todos.checked || seleccionados.length === 0 || seleccionados.length === opciones.length) {
+        return "todos";
+    }
+
+    return seleccionados;
+}
+
+function actualizarResumenEstadosHistorial() {
+    const resumen = document.getElementById("filtroEstadoResumen");
+    if (!resumen) return;
+
+    const estados = obtenerEstadosSeleccionadosHistorial();
+    if (estados === "todos") {
+        resumen.textContent = "Todos";
+        resumen.removeAttribute("title");
+        return;
+    }
+
+    const opciones = Array.from(document.querySelectorAll(".filtro-estado-checkbox:checked"));
+    const nombres = opciones.map((opcion) => opcion.dataset.label || opcion.value);
+    resumen.textContent = nombres.length === 1 ? nombres[0] : `${nombres.length} seleccionados`;
+    resumen.title = nombres.join(", ");
+}
+
+function cerrarDropdownEstadosHistorial() {
+    const boton = document.getElementById("filtroEstadoButton");
+    const opciones = document.getElementById("filtroEstadoOpciones");
+    if (!boton || !opciones) return;
+
+    boton.setAttribute("aria-expanded", "false");
+    opciones.classList.add("hidden");
+}
+
+document.addEventListener("click", function (event) {
+    if (!(event.target instanceof Element)) return;
+
+    const boton = event.target.closest("#filtroEstadoButton");
+    const contenedor = document.querySelector(".filtro-estado-dropdown");
+    const opciones = document.getElementById("filtroEstadoOpciones");
+
+    if (boton && opciones) {
+        const abrir = boton.getAttribute("aria-expanded") !== "true";
+        boton.setAttribute("aria-expanded", String(abrir));
+        opciones.classList.toggle("hidden", !abrir);
+        return;
+    }
+
+    if (contenedor && !contenedor.contains(event.target)) {
+        cerrarDropdownEstadosHistorial();
+    }
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") cerrarDropdownEstadosHistorial();
+});
+
+document.addEventListener("change", function (event) {
+    if (!(event.target instanceof HTMLInputElement)) return;
+
+    const todos = document.getElementById("filtroEstadoTodos");
+    if (!todos) return;
+
+    const opciones = Array.from(document.querySelectorAll(".filtro-estado-checkbox"));
+    if (event.target === todos) {
+        if (todos.checked) {
+            opciones.forEach((opcion) => {
+                opcion.checked = false;
+            });
+        } else if (!opciones.some((opcion) => opcion.checked)) {
+            todos.checked = true;
+        }
+        actualizarResumenEstadosHistorial();
+        return;
+    }
+
+    if (!event.target.classList.contains("filtro-estado-checkbox")) return;
+    const seleccionados = opciones.filter((opcion) => opcion.checked).length;
+    if (seleccionados === 0 || seleccionados === opciones.length) {
+        todos.checked = true;
+        opciones.forEach((opcion) => {
+            opcion.checked = false;
+        });
+    } else {
+        todos.checked = false;
+    }
+    actualizarResumenEstadosHistorial();
+});
+
 window.inicializarHistorialDataTable = function () {
     if ($.fn.DataTable.isDataTable("#tablaHistorial")) {
         $("#tablaHistorial").DataTable().destroy();
@@ -82,13 +177,13 @@ window.aplicarFiltrosHistorial = function () {
     const textoBuscar = document.getElementById("filtroBuscar").value.trim();
     const fechaInicio = document.getElementById("filtroFechaInicio").value;
     const fechaFin = document.getElementById("filtroFechaFin").value;
-    const estado = document.getElementById("filtroEstado").value;
+    const estados = obtenerEstadosSeleccionadosHistorial();
     const categoria = document.getElementById("filtroCategoria")
         ? document.getElementById("filtroCategoria").value
         : "todos";
 
     //--------------------------------VALIDACIONES------------------------------>
-    if (!textoBuscar && !fechaInicio && !fechaFin && estado === "todos" && categoria === "todos") {
+    if (!textoBuscar && !fechaInicio && !fechaFin && estados === "todos" && categoria === "todos") {
         Swal.fire({
             title: "¡Búsqueda muy amplia!",
             text: "Para proteger el rendimiento del sistema, debe seleccionar al menos un filtro específico.",
@@ -158,8 +253,11 @@ window.limpiarFiltrosHistorial = function () {
     const elFechaFin = document.getElementById("filtroFechaFin");
     if (elFechaFin) elFechaFin.value = "";
 
-    const elEstado = document.getElementById("filtroEstado");
-    if (elEstado) elEstado.value = "todos";
+    const todos = document.getElementById("filtroEstadoTodos");
+    if (todos) todos.checked = true;
+    document.querySelectorAll(".filtro-estado-checkbox").forEach((opcion) => {
+        opcion.checked = false;
+    });
 
     const elCategoria = document.getElementById("filtroCategoria");
     if (elCategoria) elCategoria.value = "todos";
@@ -205,7 +303,7 @@ window.exportarHistorial = function (formato) {
     const buscar = document.getElementById("filtroBuscar").value;
     const fechaInicio = document.getElementById("filtroFechaInicio").value;
     const fechaFin = document.getElementById("filtroFechaFin").value;
-    const estado = document.getElementById("filtroEstado").value;
+    const estados = obtenerEstadosSeleccionadosHistorial();
     const categoria = document.getElementById("filtroCategoria")
         ? document.getElementById("filtroCategoria").value
         : "todos";
@@ -215,9 +313,13 @@ window.exportarHistorial = function (formato) {
         buscar: buscar,
         fecha_inicio: fechaInicio,
         fecha_fin: fechaFin,
-        estado: estado,
         categoria: categoria,
     });
+    if (Array.isArray(estados)) {
+        estados.forEach((estado) => params.append("estado[]", estado));
+    } else {
+        params.set("estado", estados);
+    }
 
     const esGestor = window.location.pathname.startsWith('/gestor');
     const baseUrl = esGestor ? '/gestor/reportes/exportar' : '/admin/reportes/exportar';
@@ -249,9 +351,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const fechaFilaRaw = filaTr.getAttribute("data-fecha");
             const estadoFilaId = filaTr.getAttribute("data-estado-id");
             const categoriaFilaId = filaTr.getAttribute("data-categoria-id");
-            const estadoSel = document.getElementById("filtroEstado").value;
+            const estados = obtenerEstadosSeleccionadosHistorial();
             
-            if (estadoSel !== "todos" && estadoFilaId !== estadoSel) return false;
+            if (Array.isArray(estados) && !estados.includes(estadoFilaId)) return false;
             
             const elCategoria = document.getElementById("filtroCategoria");
             if (elCategoria) {

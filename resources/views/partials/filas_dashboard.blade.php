@@ -1,30 +1,30 @@
 @foreach($todosLosTickets as $ticket)
-    <tr class="hover:bg-slate-50/80 transition-all ticket-fila" data-estado-id="{{ $ticket->estado_id }}">
-        <td class="px-2 py-4 font-bold text-slate-900 whitespace-nowrap">
+    <tr class="hover:bg-slate-50/80 transition-all ticket-fila text-[11px]" data-estado-id="{{ $ticket->estado_id }}">
+        <td class="px-4 py-4 align-middle font-bold text-slate-900 whitespace-nowrap">
             <div class="flex items-center">
                 {{--prefijo ticket--}}
-                <span class="text-secondary font-black text-[12px]">#</span>
-                <span class="text-secondary font-black text-[12px] tracking-tighter">TK</span>
+                <span class="text-secondary font-black text-[11px]">#</span>
+                <span class="text-secondary font-black text-[11px] tracking-tighter">TK</span>
 
                 {{--numero principal--}}
-                <span class="text-secondary font-black tracking-tight text-[12px]">
+                <span class="text-secondary font-black tracking-tight text-[11px]">
                     {{ str_pad($ticket->id, 5, '0', STR_PAD_LEFT) }}
                 </span>
             </div>
         </td>
         <!--datos del usuario-->
-        <td class="px-2 py-4">
+        <td class="px-4 py-4 align-middle">
             <div class="flex flex-col">
                 <button type="button"
-                    class="btn-ver-usuario font-black hover:text-primary transition-all text-left flex items-center gap-2 group"
+                    class="btn-ver-usuario w-full min-w-0 font-black hover:text-primary transition-all text-left flex items-center gap-2 group"
                     data-nombre="{{ $ticket->user->name }}" data-email="{{ $ticket->user->email }}"
                     data-unidad="{{ $ticket->user->unidad->nombre_unidad }}" data-cargo="{{ $ticket->user->cargo }}"
                     data-telefono="{{ $ticket->user->telefono ?? '----' }}">
 
-                    {{ $ticket->user->name }}
+                    <span class="min-w-0 break-words leading-5">{{ $ticket->user->name }}</span>
 
                     <span
-                        class="material-symbols-outlined text-[16px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                        class="material-symbols-outlined shrink-0 text-[16px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                         visibility
                     </span>
                 </button>
@@ -32,7 +32,7 @@
         </td>
         <!--final datos del usuario-->
 
-        <td class="px-2 py-4">
+        <td class="px-4 py-4 align-middle text-center">
             @php
                 $estado = strtolower($ticket->estado->nombre_estado ?? 'abierto');
                 $claseEstado = match ($estado) {
@@ -50,7 +50,7 @@
         </td>
 
 
-        <td class="px-2 py-4">
+        <td class="px-4 py-4 align-middle text-center">
             @php
                 $prio = $ticket->prioridad->nombre_prioridad ?? 'Baja';
                 $clasePrio = match ($prio) {
@@ -66,12 +66,16 @@
             </span>
         </td>
 
-        <td class="px-2 py-4 font-black">
-            {{ $ticket->tecnico->name ?? 'Pendiente de Asignación' }}
+        <td class="px-4 py-4 align-middle font-black text-[11px] leading-5">
+            @if ($ticket->tecnico)
+                {{ $ticket->tecnico->name }}
+            @else
+                <span class="text-amber-700">Pendiente de Asignación</span>
+            @endif
         </td>
 
         {{--descripcion del ticket--}}
-        <td class="px-2 py-4 text-center">
+        <td class="px-4 py-4 align-middle text-center">
             <button type="button"
                 class="btn-ver-detalle p-2 bg-blue-100/50 text-secondary rounded-xl hover:bg-secondary hover:text-white transition-all shadow-sm flex items-center justify-center mx-auto"
                 data-id="{{ $ticket->id }}"

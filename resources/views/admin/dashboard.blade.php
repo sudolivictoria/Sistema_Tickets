@@ -63,8 +63,8 @@
     <!--final estadisticas generales-->
 
     <!--rendimiento anual-->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div class="lg:col-span-3 space-y-8">
+    <div class="grid grid-cols-1 2xl:grid-cols-4 gap-8">
+        <div class="2xl:col-span-3 space-y-8">
 
             <div id="contenedor-grafico" class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
                 <div class="mb-10 flex items-center justify-between">
@@ -124,16 +124,16 @@
                 {{-- Contenedor con Scroll --}}
                 <div
                     class="w-full bg-white rounded-2xl shadow-sm border border-slate-100/80 h-[400px] overflow-y-auto overflow-x-auto">
-                    <table id="tablaAdmin" class="w-full text-left border-collapse table-fixed">
+                    <table id="tablaAdmin" class="w-full min-w-[760px] text-left border-collapse table-fixed">
                         <thead class="sticky top-0 z-10 bg-slate-50 font-black">
                             <tr
                                 class="text-[13px] uppercase text-[#008F7E] font-black tracking-widest border-b border-slate-200">
-                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[10%]">ID</th>
-                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[30%]">Usuario</th>
-                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[15%]">Estado</th>
-                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[15%]">Prioridad
+                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[11%]">ID</th>
+                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[27%]">Usuario</th>
+                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[14%] text-center">Estado</th>
+                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[13%] text-center">Prioridad
                                 </th>
-                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[20%]">Tecnico</th>
+                                <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[25%]">Técnico</th>
                                 <th class="px-4 py-4 bg-slate-50 font-black border-b border-slate-200 w-[10%] text-center">
                                     Detalle</th>
                             </tr>
@@ -147,37 +147,41 @@
         </div>
         {{-- Final Tickets Registrados --}}
 
-        <div class="lg:col-span-1 space-y-6">
+        <div class="2xl:col-span-1 space-y-6">
             <!--contador de tickets asignados-->
-            <div class="bg-secondary p-8 rounded-3xl text-white shadow-xl relative overflow-hidden group">
-                <div class="relative z-10">
-                    <div
-                        class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-secondary mb-4 shadow-lg group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined font-black">approval_delegation</span>
+            <div class="bg-secondary p-5 rounded-3xl text-white shadow-xl relative overflow-hidden group">
+                <div class="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between 2xl:flex-col 2xl:items-start 2xl:gap-2">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-secondary shadow-lg">
+                            <span class="material-symbols-outlined font-black">approval_delegation</span>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider mb-1">
+                                Tickets Asignados
+                            </h4>
+                            <p id="contador-asignados" class="text-4xl font-black text-primary leading-none">
+                                {{ $ticketsAsignados }}
+                            </p>
+                        </div>
                     </div>
-                    <h4 class="text-sm font-black uppercase tracking-wider mb-2">
-                        Tickets Asignados
-                    </h4>
-                    <p id="contador-asignados" class="text-5xl font-black text-primary leading-none">
-                        {{ $ticketsAsignados }}
-                    </p>
-                    <p class="text-sm text-slate-300 mt-3 font-medium">
+                    <p class="text-xs text-slate-300 font-medium sm:max-w-[24rem] sm:text-right 2xl:max-w-none 2xl:text-left">
                         Tickets asignados actualmente a tu usuario.
                     </p>
                 </div>
                 <span
-                    class="material-symbols-outlined absolute -right-4 -bottom-4 text-9xl text-white/5 pointer-events-none">
+                    class="material-symbols-outlined absolute -right-3 -bottom-3 text-7xl text-white/5 pointer-events-none">
                     assignment
                 </span>
             </div>
 
             <!--prioridades-->
-            <div class="mt-6 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden">
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden">
                 <div
                     class="absolute top-0 right-0 w-16 h-16 bg-blue-100/50 rounded-bl-full flex items-center justify-center pointer-events-none">
                     <span class="material-symbols-outlined text-blue-200">low_priority</span>
                 </div>
-                <h4 class="text-[12px] font-black uppercase tracking-[0.2em] text-secondary mb-6 flex items-center gap-2">
+                <h4 class="text-[12px] font-black uppercase tracking-[0.2em] text-secondary mb-4 flex items-center gap-2">
                     <span class="w-1.5 h-4 bg-blue-200 rounded-full"></span>
                     Prioridades
                 </h4>
@@ -185,39 +189,39 @@
                 @php
                     $prioConfig = [
                         'critica' => [
-                            'border' => 'border-red-300',
-                            'numero' => 'text-red-500',
-                            'texto' => 'text-red-800'
+                            'border' => 'hover:border-red-300',
+                            'numero' => 'group-hover:text-red-500',
+                            'texto' => 'group-hover:text-red-800'
                         ],
                         'alta' => [
-                            'border' => 'border-orange-300',
-                            'numero' => 'text-orange-500',
-                            'texto' => 'text-orange-800'
+                            'border' => 'hover:border-orange-300',
+                            'numero' => 'group-hover:text-orange-500',
+                            'texto' => 'group-hover:text-orange-800'
                         ],
                         'media' => [
-                            'border' => 'border-amber-300',
-                            'numero' => 'text-amber-500',
-                            'texto' => 'text-amber-800'
+                            'border' => 'hover:border-amber-300',
+                            'numero' => 'group-hover:text-amber-500',
+                            'texto' => 'group-hover:text-amber-800'
                         ],
                         'baja' => [
-                            'border' => 'border-green-300',
-                            'numero' => 'text-green-500',
-                            'texto' => 'text-green-800'
+                            'border' => 'hover:border-green-300',
+                            'numero' => 'group-hover:text-green-500',
+                            'texto' => 'group-hover:text-green-800'
                         ],
                     ];
                 @endphp
                 {{-- logica prioridades --}}
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-2">
                     @foreach($prioConfig as $prio => $clases)
                         <div
-                            class="flex flex-col items-center justify-center p-4 rounded-xl bg-white border-2 border-dashed {{ $clases['border'] }} hover:scale-105 transition-transform shadow-sm">
+                            class="group flex flex-col items-center justify-center p-3 rounded-xl bg-white border-2 border-dashed border-slate-200 {{ $clases['border'] }} transition-colors shadow-sm">
 
                             <span id="prio-{{$prio}}"
-                                class="text-[24px] font-black {{ $clases['numero'] }} tabular-nums leading-none">
+                                class="text-xl font-black text-slate-500 {{ $clases['numero'] }} tabular-nums leading-none transition-colors">
                                 {{ $prioridades[$prio] ?? 0 }}
                             </span>
 
-                            <span class="font-black text-[9px] uppercase tracking-widest {{ $clases['texto'] }} mt-2">
+                            <span class="font-black text-[9px] uppercase tracking-widest text-slate-500 {{ $clases['texto'] }} mt-1 transition-colors">
                                 {{ ucfirst($prio) }}
                             </span>
 
@@ -227,7 +231,7 @@
             </div>
 
             {{-- Call to Action Recursos --}}
-            <div class="relative overflow-hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="relative overflow-hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div
                     class="absolute top-0 right-0 w-16 h-16 bg-primary/5 rounded-bl-full flex items-center justify-center pointer-events-none">
                     <span class="material-symbols-outlined text-primary/30">auto_stories</span>
@@ -239,11 +243,11 @@
                         <span class="w-1.5 h-4 bg-primary/50 rounded-full"></span>
                         Recursos
                     </h4>
-                    <p class="text-[12px] text-slate-500 font-medium mb-6">
+                    <p class="text-[12px] text-slate-500 font-medium mb-4">
                         Explora nuestros recursos disponibles.
                     </p>
                     <a href="https://anyflip.com/bookcase/ghert" target="_blank"
-                        class="group w-full py-3 border-2 border-dashed border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:border-primary hover:text-primary transition-all flex items-center justify-center bg-slate-50/50 hover:bg-white gap-2">
+                        class="group w-full py-2 border-2 border-dashed border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:border-primary hover:text-primary transition-all flex items-center justify-center bg-slate-50/50 hover:bg-white gap-2">
                         <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">
                             arrow_forward
                         </span>

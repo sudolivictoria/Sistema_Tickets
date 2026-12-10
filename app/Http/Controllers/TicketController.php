@@ -69,6 +69,14 @@ class TicketController extends Controller
                     ];
                 }
 
+                //----validación concurrente: el ticket debe seguir asignado a quien lo cierra.
+                if ((int) $ticket->tecnico_id !== (int) Auth::id()) {
+                    return [
+                        'error' => true,
+                        'message' => '¡Operación rechazada! Este ticket fue reasignado o devuelto a pendientes y ya no está a tu cargo.'
+                    ];
+                }
+
                 $ahora = Carbon::now();
                 $estadoSla = $determinarEstadoSla($ticket, $ahora);
 

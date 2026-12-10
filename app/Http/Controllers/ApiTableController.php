@@ -168,7 +168,8 @@ class ApiTableController extends Controller
                 break;
 
             case 'asignar':
-                $query->where('estado_id', 1);
+                //---pestaña "En proceso": tickets ya asignados, para poder reasignarlos sin depender del técnico; por defecto, pestaña "Sin asignar" 
+                $query->where('estado_id', $estadoFiltro === 'proceso' ? 2 : 1);
                 $query->whereHas('categoria', fn($q) => $q->where('unidad_id', $miUnidadId));
                 break;
 

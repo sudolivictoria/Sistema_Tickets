@@ -51,10 +51,15 @@ trait ExportaReporteTickets
     {
         try {
             //----seguro de servidor boton exportar sin filtros, para proteger el rendimiento del sistema
+            $estadoFiltro = $request->input('estado', 'todos');
+            $tieneFiltroEstado = is_array($estadoFiltro)
+                ? count($estadoFiltro) > 0
+                : ($request->filled('estado') && $estadoFiltro !== 'todos');
+
             $tieneFiltro = $request->filled('buscar')
                 || $request->filled('fecha_inicio')
                 || $request->filled('fecha_fin')
-                || ($request->filled('estado') && $request->input('estado') !== 'todos')
+                || $tieneFiltroEstado
                 || ($request->filled('categoria') && $request->input('categoria') !== 'todos');
 
             if (!$tieneFiltro) {
@@ -99,8 +104,17 @@ trait ExportaReporteTickets
             }
 
             //-----filtrar por estado
-            if ($request->filled('estado') && $request->input('estado') !== 'todos') {
-                $query->where('estado_id', $request->input('estado'));
+            if (is_array($estadoFiltro)) {
+                $estadosValidados = $request->validate([
+                    'estado' => ['array', 'min:1'],
+                    'estado.*' => ['required', 'integer', 'exists:estados,id'],
+                ])['estado'];
+                $query->whereIn('estado_id', array_values(array_unique($estadosValidados)));
+            } elseif ($request->filled('estado') && $estadoFiltro !== 'todos') {
+                $estadoValidado = $request->validate([
+                    'estado' => ['integer', 'exists:estados,id'],
+                ])['estado'];
+                $query->where('estado_id', $estadoValidado);
             }
 
             //------filtrar por categoria

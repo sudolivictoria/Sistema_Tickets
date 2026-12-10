@@ -85,7 +85,7 @@
 
         <div class="flex flex-1 overflow-hidden">
             {{-- menu --}}
-            <aside class="w-64 bg-secondary flex flex-col shrink-0 z-10 shadow-2xl overflow-y-auto">
+            <aside class="w-56 bg-secondary flex flex-col shrink-0 z-10 shadow-2xl overflow-y-auto">
                 <div class="p-4 flex flex-col h-full">
                     <nav class="flex flex-col gap-1.5 flex-1">
                         <a class="flex items-center gap-3 px-4 py-3 mt-2 {{ request()->routeIs('gestor.dashboard') ? 'bg-primary text-secondary shadow-lg' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-xl font-bold mb-4 transition-all"
@@ -145,7 +145,7 @@
                 </div>
             </aside>
 
-            <main class="flex-1 overflow-y-auto p-8 bg-slate-50 dark:bg-background-dark/50">
+            <main class="flex-1 overflow-y-auto p-3 xl:p-8 bg-slate-50 dark:bg-background-dark/50">
                 <div class="mx-auto max-w-7xl">
                     @yield('content')
                 </div>

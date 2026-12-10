@@ -105,7 +105,7 @@
         </div>
     </header>
 
-    <aside id="sidebar" class="fixed top-0 left-0 h-full w-56 xl:w-64 bg-secondary border-r border-blue-800 flex flex-col pt-32 p-4
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-56 bg-secondary border-r border-blue-800 flex flex-col pt-32 p-4
     transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-50 lg:z-40">
         <nav class="space-y-3 flex-1">
             <a class="flex items-center gap-3 px-4 py-3 mt-2 {{ request()->routeIs('usuario.dashboard') ? 'bg-primary text-secondary' : 'text-slate-300 hover:bg-white/10' }} rounded-xl font-bold transition-all mb-4"
@@ -142,7 +142,7 @@
 
     <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm lg:hidden"></div>
 
-    <main class="lg:ml-56 xl:ml-64 pt-20 min-h-screen">
+    <main class="lg:ml-56 pt-20 min-h-screen">
         <div class="p-4 lg:p-8 max-w-[1400px] mx-auto space-y-6 lg:space-y-8">
             @yield('content')
         </div>
