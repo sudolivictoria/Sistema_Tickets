@@ -113,7 +113,7 @@ window.cargarComentariosDelTicket = function (idTicket, estadoNombre) {
                         <span>${tag}${escaparHtml(com.user ? com.user.name : "Usuario")}</span>
                         <span class="text-[10px] text-slate-400 font-normal">${escaparHtml(com.tiempo_legible || "")}</span>
                     </div>
-                    <p class="text-slate-600 font-medium">${escaparHtml(com.contenido)}</p>
+                    <p class="text-slate-600 font-medium whitespace-pre-line break-words">${escaparHtml(com.contenido)}</p>
                 `;
                 fragment.appendChild(item);
             });
@@ -165,7 +165,7 @@ window.agregarComentarioAlModal = function (comentario) {
                 <span>${tag}${escaparHtml(comentario.user ? comentario.user.name : "Usuario")}</span>
                 <span class="text-[10px] text-slate-400 font-normal">${escaparHtml(comentario.tiempo_legible || "Ahora mismo")}</span>
             </div>
-            <p class="text-slate-600 font-medium">${escaparHtml(comentario.contenido)}</p>
+            <p class="text-slate-600 font-medium whitespace-pre-line break-words">${escaparHtml(comentario.contenido)}</p>
         </div>
     `;
     $lista.append(elComentario);

@@ -104,7 +104,7 @@
             <div class="p-4 sm:p-5 border-t border-slate-100 bg-white shrink-0 space-y-3">
                 <form id="form-comentario-modal" class="space-y-2">
                     @csrf
-                    <textarea id="contenido-comentario" required placeholder="Escribe un comentario o nota interna..."
+                    <textarea id="contenido-comentario" required maxlength="2000" placeholder="Escribe un comentario o nota interna..."
                         class="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:ring-1 focus:ring-primary focus:border-primary resize-none h-11 bg-slate-50 placeholder:text-slate-400"></textarea>
 
                     <div class="flex items-center justify-between gap-2">

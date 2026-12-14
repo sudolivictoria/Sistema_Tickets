@@ -122,6 +122,41 @@ class TicketAssignmentWorkflowTest extends TestCase
         $this->assertDatabaseHas('tickets', ['id' => $ticket3->id, 'estado_id' => 3, 'tecnico_id' => $gestor->id]);
     }
 
+    public function test_comentario_de_cierre_tiene_limite_y_el_correo_respeta_saltos_de_linea(): void
+    {
+        $gestor = $this->staff['Gestor'];
+        $ticket = $this->crearTicket();
+        $this->actingAs($this->staff['Admin'])
+            ->patchJson(route('admin.actualizar-tecnico', $ticket), ['tecnico_id' => $gestor->id])->assertOk();
+        $cerrar = fn (string $texto) => $this->actingAs($gestor)
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->patchJson(route('gestor.tickets.resolver', ['id' => $ticket->id]), ['comentario_cierre' => $texto]);
+
+        //---más de 2000 caracteres: se rechaza con mensaje claro y el ticket NO se cierra
+        $cerrar(str_repeat('a', 2001))
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'El comentario no puede superar los 2000 caracteres.']);
+        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'estado_id' => 2]);
+
+        //---2000 exactos: se cierra normal
+        $cerrar(str_repeat('b', 2000))->assertOk()->assertJson(['success' => true]);
+        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'estado_id' => 3]);
+
+        //---el correo: saltos de línea como <br> y el HTML escapado
+        $html = (new \App\Mail\TicketResueltoMail($ticket->fresh(), "Linea uno\nLinea <b>dos</b>"))->render();
+        $this->assertStringContainsString('Linea uno<br />', $html);
+        $this->assertStringContainsString('&lt;b&gt;dos&lt;/b&gt;', $html);
+        $this->assertStringNotContainsString('<b>dos</b>', $html);
+
+        //---comentarios normales: mismo límite de 2000 caracteres
+        $comentar = fn (string $texto) => $this->actingAs($gestor)
+            ->postJson(route('comentarios.store', $ticket->id), ['contenido' => $texto]);
+        $comentar(str_repeat('c', 2001))
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'El comentario no puede superar los 2000 caracteres.']);
+        $this->assertDatabaseMissing('comentarios', ['contenido' => str_repeat('c', 2001)]);
+    }
+
     public function test_history_export_accepts_multiple_status_filters_for_admin_and_gestor(): void
     {
         $abierto = $this->crearTicket();
@@ -269,6 +304,15 @@ class TicketAssignmentWorkflowTest extends TestCase
             $table->string('estado_sla')->nullable();
             $table->dateTime('fecha_cierre')->nullable();
             $table->unsignedInteger('tiempo_respuesta')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('comentarios', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('ticket_id');
+            $table->foreignId('user_id');
+            $table->text('contenido');
+            $table->boolean('es_privado')->default(false);
             $table->timestamps();
         });
     }

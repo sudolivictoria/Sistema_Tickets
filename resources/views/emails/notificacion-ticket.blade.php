@@ -135,6 +135,8 @@
             color: #334155;
             font-size: 14px;
             margin-top: 5px;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .footer {

@@ -209,6 +209,7 @@ function procesarAccionTicket(btn, config) {
         inputAttributes: {
             "aria-label": "Escribe tu comentario aquí",
             rows: "3",
+            maxlength: "2000",
             style: "box-sizing: border-box; margin: 0 auto; display: block;",
         },
         icon: "question",

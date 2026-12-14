@@ -125,6 +125,8 @@
             font-style: italic;
             margin-top: 5px;
             font-size: 14px;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .footer {
@@ -213,7 +215,7 @@
                 @if(!empty($comentarioTexto) && trim($comentarioTexto) != '')
                 <div class="comment-title">Comentario:</div>
                 <div class="description-box">
-                    "{{ $comentarioTexto }}"
+                    "{!! nl2br(e($comentarioTexto)) !!}"
                 </div>
                 @endif
             </div>

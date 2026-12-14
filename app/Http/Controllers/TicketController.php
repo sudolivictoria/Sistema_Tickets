@@ -48,6 +48,12 @@ class TicketController extends Controller
      */
     private function procesarCierreTicket(Request $request, $id, int $nuevoEstadoId, callable $determinarEstadoSla)
     {
+        //----límite del comentario de cierre (antes del try para responder 422 con el mensaje)
+        $request->validate(
+            ['comentario_cierre' => ['nullable', 'string', 'max:2000']],
+            ['comentario_cierre.max' => 'El comentario no puede superar los 2000 caracteres.']
+        );
+
         try {
             $resultado = DB::transaction(function () use ($request, $id, $nuevoEstadoId, $determinarEstadoSla) {
                 //-----bloqueamos la fila del ticket en BD

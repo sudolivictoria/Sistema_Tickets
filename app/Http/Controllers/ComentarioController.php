@@ -63,8 +63,10 @@ class ComentarioController extends Controller
     public function store(Request $request, $ticketId)
     {
         $request->validate([
-            'contenido'  => 'required|string',
+            'contenido'  => 'required|string|max:2000',
             'es_privado' => 'nullable|boolean',
+        ], [
+            'contenido.max' => 'El comentario no puede superar los 2000 caracteres.',
         ]);
 
         /** @var User $user */
