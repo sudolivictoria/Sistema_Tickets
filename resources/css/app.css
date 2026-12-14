@@ -174,3 +174,45 @@ body {
         transition-delay: 0.2s;
     }
 }
+
+/*========== BARRA DE DESPLAZAMIENTO DE TABLAS (laptops chicas) ==========
+  Discreta (delgada y gris claro) y separada del final de la tabla y de la paginación. */
+.tabla-scroll {
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.tabla-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tabla-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tabla-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+}
+
+
+/*----gestión de usuarios: que nombre y cargo no se partan en 3-4 líneas en laptops chicas----*/
+#userTable th:nth-child(1),
+#userTable td:nth-child(1) {
+    min-width: 10rem;
+}
+
+#userTable th:nth-child(5),
+#userTable td:nth-child(5) {
+    min-width: 6.5rem;
+}
+
+/* Firefox no entiende ::-webkit-scrollbar: ahí usa la barra delgada estándar */
+@supports (-moz-appearance: none) {
+    .tabla-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+}
+
+/* el layout pinta la barra de azul oscuro al pasar el mouse; en las tablas la dejamos igual */
+.tabla-scroll::-webkit-scrollbar-thumb:hover {
+    background: #cbd5e1;
+}

@@ -112,7 +112,7 @@
             </div>
 
             {{-- Tabla de Usuarios --}}
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto tabla-scroll">
             <table id="userTable" class="w-full text-left border-separate border-spacing-0">
                 <thead>
                     <tr class="bg-slate-50 text-[13px] uppercase text-[#008F7E] font-black tracking-widest">

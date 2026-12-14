@@ -38,7 +38,7 @@
                     </div>
                 </div>
                 {{-- datos --}}
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto tabla-scroll">
                 <table id="tablaAsignarTickets" class="w-full text-left border-separate border-spacing-0">
                     <thead>
                         <tr
