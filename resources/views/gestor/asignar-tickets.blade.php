@@ -38,6 +38,7 @@
                     </div>
                 </div>
                 {{-- datos --}}
+                <div class="overflow-x-auto">
                 <table id="tablaAsignarTickets" class="w-full text-left border-separate border-spacing-0">
                     <thead>
                         <tr
@@ -55,6 +56,7 @@
                         @include('partials.filas_asignar', ['tickets' => $tickets])
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>

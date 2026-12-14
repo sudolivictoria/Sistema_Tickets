@@ -132,6 +132,11 @@ table.dataTable thead th {
 #tablaMisTickets td {
     white-space: nowrap;
 }
+/*----el nombre del técnico puede usar dos líneas para que la tabla quepa en laptops chicas----*/
+#tablaMisTickets td[data-label="Técnico"] {
+    white-space: normal;
+    min-width: 9rem;
+}
 /*Resetear por completo los botones nativos que inyecta DataTables*/
 .custom-footer-tabla .dataTables_paginate .paginate_button {
     background: #f1f5f9 !important;

@@ -120,3 +120,57 @@ body {
     }
 }
 
+
+/*========== MENÚ COLAPSABLE (layouts admin/gestor) ==========*/
+@media (max-width: 1279.98px) {
+    .sidebar-riel {
+        position: relative;
+        width: 4rem;
+        flex-shrink: 0;
+        z-index: 40;
+    }
+
+    .sidebar-riel > aside {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4rem;
+        overflow-x: hidden;
+        transition: width 0.2s ease;
+    }
+
+    .sidebar-riel > aside:hover,
+    .sidebar-riel > aside:focus-within {
+        width: 14rem;
+        transition-delay: 0.15s; /*----no se abre si solo cruzas el mouse----*/
+    }
+
+    .sidebar-riel > aside > div {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .sidebar-riel > aside a,
+    .sidebar-riel > aside button {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        white-space: nowrap;
+    }
+
+    /*----textos y títulos de sección ocultos mientras está en modo riel----*/
+    .sidebar-riel > aside .text-sm,
+    .sidebar-riel > aside nav > p {
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+    }
+
+    .sidebar-riel > aside:hover .text-sm,
+    .sidebar-riel > aside:hover nav > p,
+    .sidebar-riel > aside:focus-within .text-sm,
+    .sidebar-riel > aside:focus-within nav > p {
+        opacity: 1;
+        transition-delay: 0.2s;
+    }
+}
