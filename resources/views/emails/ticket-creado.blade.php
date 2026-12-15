@@ -114,6 +114,8 @@
             color: #475569;
             font-style: italic;
             margin-top: 10px;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .footer {
@@ -174,7 +176,7 @@
 
                 <p><strong class="label" style="color: #04003B;">Descripción del problema:</strong></p>
                 <div class="description-box">
-                    {{ $ticket->descripcion }}
+                    {!! nl2br(e($ticket->descripcion)) !!}
                 </div>
             </div>
 

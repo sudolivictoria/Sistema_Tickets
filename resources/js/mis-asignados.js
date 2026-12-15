@@ -224,7 +224,7 @@ function procesarAccionTicket(btn, config) {
             popup: "rounded-3xl p-6 shadow-2xl border border-gray-100",
             title: "text-xl font-bold text-[#04003B] pt-2",
             htmlContainer: "text-sm text-gray-500 my-3 font-medium",
-            input: "!w-11/12 mx-auto rounded-2xl border-2 border-[#04003B] text-sm text-gray-700 p-3 bg-gray-50 focus:outline-none focus:ring-0 focus:border-[#04003B] resize-none",
+            input: "!w-11/12 mx-auto rounded-2xl border-2 border-[#04003B] text-sm text-gray-700 p-3 bg-gray-50 focus:outline-none focus:ring-0 focus:border-[#04003B] resize-none textarea-swal",
             confirmButton:
                 "px-6 py-2.5 rounded-xl font-semibold text-sm shadow-md transition-transform active:scale-95",
             cancelButton:

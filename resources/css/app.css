@@ -216,3 +216,9 @@ body {
 .tabla-scroll::-webkit-scrollbar-thumb:hover {
     background: #cbd5e1;
 }
+
+/* textarea del SweetAlert de cierre: barra discreta que no se sale de las esquinas redondeadas */
+.textarea-swal::-webkit-scrollbar { width: 6px; }
+.textarea-swal::-webkit-scrollbar-track { background: transparent; margin: 14px 0; }
+.textarea-swal::-webkit-scrollbar-thumb,
+.textarea-swal::-webkit-scrollbar-thumb:hover { background: #cbd5e1; border: 0; border-radius: 9999px; }
