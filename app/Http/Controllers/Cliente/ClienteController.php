@@ -124,9 +124,11 @@ class ClienteController extends Controller
             'asunto'            => 'required|string|min:5|max:50',
             'categoria_id'      => 'required|exists:categorias,id',
             'tipo_solicitud_id' => 'required|exists:tipo_solicitudes,id',
-            'descripcion'       => 'required|string',
+            'descripcion'       => 'required|string|max:3000',
             'prioridad_id'      => 'required|exists:prioridades,id',
-            'evidencia'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'evidencia' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ], [
+            'descripcion.max' => 'La descripción no puede superar los 3000 caracteres.',
         ]);
 
         $userId   = Auth::id() ?? 1;

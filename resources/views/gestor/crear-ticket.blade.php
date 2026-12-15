@@ -96,9 +96,13 @@
 
             <!---descripcion detallada-->
             <div class="flex flex-col gap-2.5">
-                <label class="text-sm font-black text-secondary uppercase tracking-widest ml-1">Descripción
-                    Detallada</label>
-                <textarea name="descripcion"
+                <div class="flex justify-between items-center ml-1">
+                    <label class="text-sm font-black text-secondary uppercase tracking-widest">Descripción Detallada</label>
+                    <span id="char-counter-desc" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 border border-slate-200 transition-colors">
+                        0/3000
+                    </span>
+                </div>
+                <textarea id="descripcion-input" name="descripcion"
                     class="w-full px-5 py-4 rounded-2xl border-2 border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all resize-none placeholder:text-slate-300 font-medium text-slate-700"
                     rows="5" placeholder="Explique brevemente el problema..." required>{{ old('descripcion') }}</textarea>
             </div>

@@ -68,10 +68,46 @@
                 }
             });
         }
+        //--------------------------CONTADOR DESCRIPCIÓN (máx. 3000)----------------------------->
+        const MAX_DESCRIPCION = 3000;
+        const inputDescripcion = document.getElementById("descripcion-input");
+        const contadorDesc = document.getElementById("char-counter-desc");
+        const actualizarContadorDesc = () => {
+            const longitud = inputDescripcion.value.length;
+            contadorDesc.textContent = `${longitud}/${MAX_DESCRIPCION}`;
+            const excedido = longitud > MAX_DESCRIPCION;
+            contadorDesc.classList.toggle("bg-red-50", excedido);
+            contadorDesc.classList.toggle("text-red-500", excedido);
+            contadorDesc.classList.toggle("border-red-200", excedido);
+            contadorDesc.classList.toggle("bg-slate-100", !excedido);
+            contadorDesc.classList.toggle("text-slate-400", !excedido);
+            contadorDesc.classList.toggle("border-slate-200", !excedido);
+        };
+        if (inputDescripcion && contadorDesc) {
+            actualizarContadorDesc();
+            inputDescripcion.addEventListener("input", actualizarContadorDesc);
+        }
         // ---------------MANEJO DE ENVÍO AJAX + PREVENCIÓN DE DOBLE CLIC------------------------>
         if (formulario && btnEnviar) {
             formulario.addEventListener("submit", function (e) {
                 e.preventDefault(); // Previene el refresco estándar
+
+                //----descripción demasiado larga: avisar antes de enviar (el servidor también lo valida)
+                if (inputDescripcion && inputDescripcion.value.length > MAX_DESCRIPCION) {
+                    Swal.fire({
+                        title: "Descripción muy larga",
+                        text: `La descripción no puede superar los ${MAX_DESCRIPCION} caracteres. Tiene ${inputDescripcion.value.length}; acórtala para poder enviar.`,
+                        icon: "warning",
+                        iconColor: "#84cc16",
+                        confirmButtonColor: "#04003B",
+                        customClass: {
+                            popup: "rounded-3xl p-6",
+                            confirmButton: "rounded-xl px-5 py-2.5 font-bold",
+                        },
+                    });
+                    inputDescripcion.focus();
+                    return;
+                }
 
                 const $form = $(this);
                 const contenidoOriginal = btnEnviar.innerHTML;

@@ -257,4 +257,25 @@ class TicketAssignmentConcurrencyTest extends TestCase
             );
         }
     }
+
+    public function test_descripcion_tiene_limite_de_3000_caracteres_en_los_tres_roles(): void
+    {
+        ['ticket' => $ticket, 'tecnico' => $tecnico] = $this->crearEscenarioBase();
+        $this->withoutMiddleware();
+        $this->actingAs($tecnico);
+        $antes = Ticket::count();
+
+        foreach (['admin.tickets.store', 'gestor.tickets.store', 'usuario.tickets.store'] as $ruta) {
+            $response = $this->postJson(route($ruta), [
+                'asunto' => 'Prueba limite',
+                'categoria_id' => $ticket->categoria_id,
+                'tipo_solicitud_id' => $ticket->tipo_solicitud_id,
+                'prioridad_id' => $ticket->prioridad_id,
+                'descripcion' => str_repeat('a', 3001),
+            ]);
+            $response->assertStatus(422)->assertJsonPath('errors.descripcion.0', 'La descripción no puede superar los 3000 caracteres.');
+        }
+
+        $this->assertSame($antes, Ticket::count());
+    }
 }
