@@ -278,4 +278,30 @@ class TicketAssignmentConcurrencyTest extends TestCase
 
         $this->assertSame($antes, Ticket::count());
     }
+
+    public function test_crear_ticket_normal_sigue_funcionando_y_el_correo_respeta_saltos(): void
+    {
+        ['ticket' => $ticket, 'tecnico' => $tecnico] = $this->crearEscenarioBase();
+        \Illuminate\Support\Facades\Mail::fake();
+        \Illuminate\Support\Facades\Event::fake();
+        $this->withoutMiddleware();
+        $this->actingAs($tecnico);
+
+        foreach (['admin.tickets.store', 'gestor.tickets.store', 'usuario.tickets.store'] as $i => $ruta) {
+            $antes = Ticket::count();
+            $this->postJson(route($ruta), [
+                'asunto' => 'Prueba normal ' . $i,
+                'categoria_id' => $ticket->categoria_id,
+                'tipo_solicitud_id' => $ticket->tipo_solicitud_id,
+                'prioridad_id' => $ticket->prioridad_id,
+                'descripcion' => "Linea uno\nLinea dos <b>x</b>",
+            ])->assertOk();
+            $this->assertSame($antes + 1, Ticket::count(), $ruta);
+        }
+
+        \Illuminate\Support\Facades\Mail::assertQueued(\App\Mail\TicketCreadoMail::class, 3);
+        $html = (new \App\Mail\TicketCreadoMail(Ticket::latest('id')->first()))->render();
+        $this->assertStringContainsString('Linea uno<br />', $html);
+        $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $html);
+    }
 }
